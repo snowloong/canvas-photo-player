@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Canvas Photo Player 测试</title>
+  <script type="module" src="./src/index.ts"></script>
+  <style>
+    body {
+      background: #f8f8f8;
+    }
+
+    .demo-block {
+      margin: 24px;
+    }
+
+    canvas-photo-player {
+      border: 1px solid #ddd;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="demo-block">
+    <h2>Web Component slot 自定义 loading/error</h2>
+    <canvas-photo-player id="slot-demo" images='["https://images.unsplash.com/photo-1506744038136-46273834b3fb"]'
+      width="400" height="300">
+      <div slot="loading" style="color:#1976d2;font-size:22px;">
+        <svg width="32" height="32" viewBox="0 0 50 50" style="vertical-align:middle;">
+          <circle cx="25" cy="25" r="20" fill="none" stroke="#1976d2" stroke-width="4" stroke-dasharray="31.4 31.4"
+            stroke-linecap="round">
+            <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s"
+              repeatCount="indefinite" />
+          </circle>
+        </svg>
+        Slot 加载中...
+      </div>
+      <div slot="error" style="color:#c00;font-size:22px;">
+        <b>Slot 加载失败</b>
+        <span style="font-size:16px;">😢</span>
+      </div>
+    </canvas-photo-player>
+    <button onclick="showSlotLoading()">显示 slot loading</button>
+    <button onclick="showSlotError()">显示 slot error</button>
+    <button onclick="hideSlotStatus()">隐藏 slot 状态</button>
+    <script>
+      function showSlotLoading() {
+        const el = document.getElementById('slot-demo');
+        el.setAttribute('images', '["loading-test.jpg"]'); // 触发 loading
+      }
+      function showSlotError() {
+        const el = document.getElementById('slot-demo');
+        el.setAttribute('images', '["not-exist.jpg"]'); // 触发 error
+      }
+      function hideSlotStatus() {
+        const el = document.getElementById('slot-demo');
+        el.setAttribute('images', '["https://images.unsplash.com/photo-1506744038136-46273834b3fb"]');
+      }
+    </script>
+    <h2>Web Component 多图轮播（滑动动画）</h2>
+    <canvas-photo-player id="wc-player"
+      images='["https://images.unsplash.com/photo-1506744038136-46273834b3fb","https://images.unsplash.com/photo-1465101046530-73398c7f28ca"]'
+      width="600" height="400" animation="slide">
+      <div slot="loading">自定义加载中...</div>
+      <div slot="error">自定义加载失败</div>
+    </canvas-photo-player>
+    <button onclick="document.getElementById('wc-player').player?.rotate(90)">右旋转90°</button>
+    <button onclick="document.getElementById('wc-player').player?.rotate(-90)">左旋转90°</button>
+  </div>
+  <div class="demo-block">
+    <h2>Web Component 单图（淡入淡出动画）</h2>
+    <canvas-photo-player images='"https://images.unsplash.com/photo-1519125323398-675f0ddb6308"' width="400"
+      height="300" animation="fade">
+    </canvas-photo-player>
+  </div>
+  <div class="demo-block">
+    <h2>Class API 调用</h2>
+    <div id="player-container" style="width:600px;height:400px;"></div>
+    <button onclick="window.player && window.player.next()">下一张</button>
+    <button onclick="window.player && window.player.prev()">上一张</button>
+    <button onclick="window.player && window.player.rotate(90)">右旋转90°</button>
+    <button onclick="window.player && window.player.rotate(-90)">左旋转90°</button>
+    <button onclick="window.player && window.player.resize(400, 300)">resize 400x300</button>
+    <button onclick="window.player && window.player.resize(600, 400)">resize 600x400</button>
+    <button
+      onclick="window.player && window.player.setImages(['https://images.unsplash.com/photo-1519125323398-675f0ddb6308'])">切换为单图</button>
+    <button
+      onclick="window.player && window.player.setImages(['https://images.unsplash.com/photo-1465101046530-73398c7f28ca','https://images.unsplash.com/photo-1506744038136-46273834b3fb'])">切换为多图</button>
+    <script type="module">
+      import { CanvasPhotoPlayer } from './src/player.ts';
+      const container = document.getElementById('player-container');
+      window.player = new CanvasPhotoPlayer(container, {
+        images: [
+          'https://images.unsplash.com/photo-1465101046530-73398c7f28ca',
+          'https://images.unsplash.com/photo-1506744038136-46273834b3fb'
+        ],
+        width: 600,
+        height: 400,
+        animation: 'slide',
+        locale: { loading: 'Loading...', error: 'Load failed' }
+      });
+
+      // 新增：自定义 loading/error DOM 示例
+      const customBox = document.createElement('div');
+      customBox.id = 'player-custom-demo';
+      customBox.style.width = '400px';
+      customBox.style.height = '300px';
+      customBox.style.marginTop = '32px';
+      document.querySelector('.demo-block').appendChild(customBox);
+      new CanvasPhotoPlayer(customBox, {
+        images: [
+          'https://images.unsplash.com/photo-1506744038136-46273834b3fb',
+          'https://images.unsplash.com/photo-1465101046530-73398c7f28ca'
+        ],
+        width: 400,
+        height: 300,
+        loadingNode: "<div style='color:#1976d2;font-size:22px;'><svg width='32' height='32' viewBox='0 0 50 50' style='vertical-align:middle;'><circle cx='25' cy='25' r='20' fill='none' stroke='#1976d2' stroke-width='4' stroke-dasharray='31.4 31.4' stroke-linecap='round'><animateTransform attributeName='transform' type='rotate' from='0 25 25' to='360 25 25' dur='1s' repeatCount='indefinite'/></circle></svg> 加载中...</div>",
+        errorNode: "<div style='color:#c00;font-size:22px;'><b>图片加载失败</b> <span style='font-size:16px;'>😢</span></div>",
+        animation: 'fade',
+      });
+    </script>
+  </div>
+</body>
+
+</html>
